@@ -245,9 +245,9 @@ describe('createElectronProfileRuntime', () => {
 	})
 
 	it('loads a remote profile from its origin as-is and never opens a local host (#140)', async () => {
-		// 远程地址由 plus 自己从 dsh home 的设置里解析（Host 不在本机）。
-		mkdirSync(dshHome, { recursive: true })
-		writeFileSync(join(dshHome, 'desktop-settings.json'), JSON.stringify({ remote_list: ['https://remote.example/?token=one'] }), 'utf8')
+		// 远程 profile 的地址来自远程访问插件已配对的主机（Host 不在本机）。
+		mkdirSync(join(dshHome, 'storages', 'remote-access'), { recursive: true })
+		writeFileSync(join(dshHome, 'storages', 'remote-access', 'remote-hosts.json'), JSON.stringify({ hosts: [{ origin: 'https://remote.example' }] }), 'utf8')
 		const { created, opened, unbound } = runtime()
 		await created.manager.open('remote-remote-example')
 		const window = native.windows[0]!
@@ -322,12 +322,15 @@ describe('createElectronProfileRuntime', () => {
 		expect(window.focused).toBe(1)
 	})
 
-	it('reopens the profiles recorded by the last run', async () => {
-		writeOpenSet(['work', 'play'])
+	it('reopens only the default profile and the remote devices recorded by the last run', async () => {
+		// 多 profile 已移除：旧版本记下的其它本地 profile（work）不再恢复。
+		mkdirSync(join(dshHome, 'storages', 'remote-access'), { recursive: true })
+		writeFileSync(join(dshHome, 'storages', 'remote-access', 'remote-hosts.json'), JSON.stringify({ hosts: [{ origin: 'https://remote.example' }] }), 'utf8')
+		writeOpenSet(['work', 'remote-remote-example', 'desktop'])
 		const { created, opened } = runtime()
 		await created.restoreAtStartup()
-		expect(created.manager.list().map((entry) => entry.name)).toEqual(['work', 'play'])
-		expect(opened).toEqual(['work', 'play'])
+		expect(created.manager.list().map((entry) => entry.name)).toEqual(['remote-remote-example', 'desktop'])
+		expect(opened).toEqual(['desktop'])
 	})
 
 	it('starts with no profile when the last run recorded none', async () => {
@@ -360,11 +363,13 @@ describe('createElectronProfileRuntime', () => {
 
 	it('keeps restoring after one profile fails', async () => {
 		const reported = vi.spyOn(console, 'error').mockImplementation(() => { })
-		writeOpenSet(['work', 'broken'])
-		const { created } = runtime({ failOn: (name) => name === 'broken' })
+		mkdirSync(join(dshHome, 'storages', 'remote-access'), { recursive: true })
+		writeFileSync(join(dshHome, 'storages', 'remote-access', 'remote-hosts.json'), JSON.stringify({ hosts: [{ origin: 'https://remote.example' }] }), 'utf8')
+		writeOpenSet(['desktop', 'remote-remote-example'])
+		const { created } = runtime({ failOn: (name) => name === 'desktop' })
 		await expect(created.restoreAtStartup()).resolves.toBeUndefined()
-		expect(created.manager.list().map((entry) => entry.name)).toEqual(['work'])
-		expect(reported).toHaveBeenCalledWith('plus profile broken could not be restored: host failed: broken')
+		expect(created.manager.list().map((entry) => entry.name)).toEqual(['remote-remote-example'])
+		expect(reported).toHaveBeenCalledWith('plus profile desktop could not be restored: host failed: desktop')
 	})
 
 	it('restarts a profile: the Host tree relaunches and a fresh window loads the new Host', async () => {

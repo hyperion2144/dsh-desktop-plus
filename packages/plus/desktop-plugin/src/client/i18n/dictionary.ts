@@ -87,8 +87,6 @@ export const en = {
   '尚未向系统申请通知权限，首次申请会弹系统授权窗。': 'Notification permission has not been requested yet; the first request opens the system prompt.',
   '已新增地址：': 'Address added: ',
   '已在文件管理器打开日志目录': 'Opened the log folder',
-  '已删除 Profile「': 'Deleted profile “',
-  '已新建 Profile「': 'Created profile “',
   '恢复默认': 'Restore defaults',
   '登录自启': 'Launch at login',
   '登录时自动启动 DSH Desktop Plus': 'Start DSH Desktop Plus when you log in',
@@ -100,9 +98,6 @@ export const en = {
   '开发者工具': 'Developer tools',
   '日志与诊断': 'Logs & diagnostics',
   '电源': 'Power',
-  '迁移 Profile': 'Migrate profile',
-  'Profile 端口': 'Profile ports',
-  'Profile 名只能用小写字母、数字与连字符': 'Profile names use lowercase letters, digits and hyphens only',
   'dsh 服务地址': 'dsh service address',
   'Lane 端口': 'Lane port',
   'proxy 目录': 'proxy directory',
@@ -161,7 +156,6 @@ export const en = {
   '重新构建': 'Rebuild',
   '构建中…': 'Rebuilding…',
   // 原 chrome.tsx 的 EN_TITLES（卡片标题 / 按钮的第二张表）并入本词典，逐字保留。
-  'Profile': 'Profile',
   '清空': 'Clear',
   '立即清空': 'Clear now',
   '应用': 'Apply',
@@ -172,9 +166,6 @@ export const en = {
   // 原 i18n.ts 的语义 key（panel.* / profile.* / notifications.*）按中文原文归一到本词典。
   '桌面设置': 'Desktop Settings',
   '通知': 'Notifications',
-  '新 profile 名（小写/数字/-）': 'New profile name (lowercase, digits, hyphen)',
-  '删除 Profile': 'Delete profile',
-  '新建会在 $DSH_HOME/profiles 下建独立 profile；删除会整目录移除，desktop 为默认项不可删。': 'Creating makes an independent profile under $DSH_HOME/profiles; deleting removes the whole directory. desktop is the default and cannot be deleted.',
   '桌面通知按下面的设置走。': 'Desktop notifications follow the settings below.',
   // ── 窗口状态条与退出确认（bridge/local-chrome.ts） ──
   '退出': 'Exit',
@@ -252,38 +243,15 @@ export const en = {
   '近 30 天': 'Last 30 days',
   '自定义范围': 'Custom range',
 
-  // ── Profile / 启动与迁移（cards/profile-card.tsx、desktop-settings/startup-flow.ts、cards/migration-card.tsx） ──
+  // ── 通用回执（原 profile 卡片与启动检查流程已随多 profile 移除） ──
   '未知原因': 'Unknown reason',
-  '{action} Profile 失败：{message}': '{action} profile failed: {message}',
-  '先输入要删除的 profile 名': 'Type the name of the profile to delete first',
-  '迁移完成：{source} → {dest}': 'Migration finished: {source} → {dest}',
-  '已新建 Profile「{name}」': 'Created profile “{name}”',
-  '已删除 Profile「{name}」': 'Deleted profile “{name}”',
-  '选择要启动的 Profile': 'Choose a profile to start',
-  '或输入新 profile 名称': 'or type a new profile name',
-  '新建并启动': 'Create and start',
-  'Profile「{profile}」不完整': 'Profile “{profile}” is incomplete',
-  '缺失：{missing}。是否修复？': 'Missing: {missing}. Repair it?',
-  '直接启动': 'Start anyway',
-  '正在启动 {profile} profile…': 'Starting profile {profile}…',
-  '启动失败：{message}': 'Start failed: {message}',
-  '正在创建并启动 {profile} profile…': 'Creating and starting profile {profile}…',
-  '创建失败：{message}': 'Create failed: {message}',
-  '正在修复 {profile} profile…': 'Repairing profile {profile}…',
-  '修复失败：{message}': 'Repair failed: {message}',
-  '没有可选的目标 profile（请先新建一个）': 'No target profile available (create one first)',
-  '迁移失败：{message}': 'Migration failed: {message}',
-  '源 profile → 目标 profile（全量复制；目标已存在需覆盖确认）': 'Source profile → target profile (full copy; an existing target needs overwrite confirmation)',
-  '迁移…': 'Migrate…',
-  '迁移中：{copied}/{total} 个文件（{percent}%）': 'Migrating: {copied}/{total} files ({percent}%)',
-  '迁移为当前时点快照：不停止、不重启任何运行中的服务；源在迁移期间的新数据不包含在副本内。目标为激活 profile 时拒绝迁移。': 'The migration is a point-in-time snapshot: no running service is stopped or restarted, and data written to the source during the migration is not part of the copy. Migrating onto the active profile is refused.',
 
-  // ── 端口 / 代理 / 服务地址（cards/profile-ports-card.tsx、cards/proxy-card.tsx、cards/service-address-card.tsx） ──
+  // ── 端口 / 代理（cards/lane-port-card.tsx、cards/proxy-card.tsx） ──
   '端口必须是 1-65535 的整数': 'The port must be an integer between 1 and 65535',
-  '{profile} 的 lane 口已改为 {value}；重启该 profile 后生效。': 'Lane port for {profile} set to {value}; takes effect after that profile restarts.',
+  'Lane 端口已改为 {value}；重启后生效。': 'Lane port set to {value}; takes effect after the next restart.',
   '端口表加载失败：': 'Failed to load the port table: ',
   '页面端口': 'Page port',
-  '页面口与上游口由系统随机分配（内部口，不展示也不可改）；lane 口是手机代理的入口，按 profile 单独配置，输入框展示当前实际端口，改动保存后重启该 profile 生效。': 'The page and upstream ports are assigned randomly by the system (internal ports, neither shown nor editable). The lane port is the entry point for the mobile proxy, configured per profile; the input shows the port currently in effect, and a change applies after that profile restarts.',
+  '页面口由系统随机分配（内部口，不可改）；lane 口是远程访问的入口，改动保存后重启生效。': 'The page port is assigned by the system (internal, not editable). The lane port is the entry point for remote access; a change takes effect after the next restart.',
   '代理设置已保存；下次 dsh 重启后生效。': 'Proxy settings saved; they take effect after the next dsh restart.',
   '连接成功（{ms}ms）': 'Connected ({ms}ms)',
   '连接失败：{message}': 'Connection failed: {message}',
@@ -372,7 +340,7 @@ export const en = {
   '网络与访问': 'Network & access',
   '维护与诊断': 'Maintenance & diagnostics',
   '无选项': 'No options',
-  '服务地址/Profile 切换会立即重启 dsh；端口与代理在下次重启后生效。': 'Switching the service address or profile restarts dsh immediately; port and proxy changes take effect after the next restart.',
+  '端口与代理在下次重启后生效。': 'Port and proxy changes take effect after the next restart.',
   '读取设置失败：{message}': 'Failed to read settings: {message}',
 
   // ── 隐私与遥测（cards/privacy-card.tsx）──

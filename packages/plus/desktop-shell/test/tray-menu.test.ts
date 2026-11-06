@@ -59,13 +59,13 @@ describe('tray click resolution', () => {
 })
 
 describe('trayMenuOrder', () => {
-    it('puts the application block between the profile section and the application entries', () => {
+    it('puts the application block between the window entries and the application entries', () => {
         expect(trayMenuOrder({ applicationItemCount: 3 })).toEqual([
-            'profiles', 'separator', 'application', 'separator', 'restart-app', 'quit-app',
+            'windows', 'separator', 'application', 'separator', 'restart-app', 'quit-app',
         ])
     })
 
     it('omits the application block entirely when the shell supplies no items', () => {
-        expect(trayMenuOrder({ applicationItemCount: 0 })).toEqual(['profiles', 'separator', 'restart-app', 'quit-app'])
+        expect(trayMenuOrder({ applicationItemCount: 0 })).toEqual(['windows', 'separator', 'restart-app', 'quit-app'])
     })
 })

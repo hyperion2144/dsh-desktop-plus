@@ -2,7 +2,6 @@
 export type PlusShellCopy = {
   /** 是否中文；调用方用它挑同一份字典，避免与官方 messages 混排。 */
   readonly zh: boolean
-  readonly manageProfiles: string
   readonly show: string
   readonly hide: string
   readonly restart: string
@@ -49,7 +48,6 @@ export type PlusShellCopy = {
 
 const en: PlusShellCopy = {
   zh: false,
-  manageProfiles: 'Profiles',
   show: 'Show',
   hide: 'Hide',
   restart: 'Restart',
@@ -96,7 +94,6 @@ const en: PlusShellCopy = {
 
 const zh: PlusShellCopy = {
   zh: true,
-  manageProfiles: 'Profile 管理',
   show: '显示',
   hide: '隐藏',
   restart: '重启',

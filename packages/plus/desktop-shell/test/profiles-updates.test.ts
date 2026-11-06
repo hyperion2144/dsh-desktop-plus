@@ -6,22 +6,11 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
 describe('profiles and updates handlers', () => {
-	it('reports ports, startup asks and not-applicable dependency tasks', () => {
-		let confirmed: string[] = []
+	it('reports the default profile ports', () => {
 		const h = createProfilesRpcHandlers({
-			profiles: () => [{ profile: 'writing', pagePort: 6391, lanePort: 3091, running: true }],
-			pendingRestore: () => [{ name: 'writing', selectable: true }],
-			confirm: (n) => { confirmed.push(n) },
-			dependencyRows: () => [],
-			createProfile: () => ({ ok: false, reason: 'test' }),
-			deleteProfile: () => ({ ok: false, reason: 'test' }),
+			profiles: () => [{ profile: 'desktop', pagePort: 6391, lanePort: 3091, running: true }],
 		})
-		expect(h.list_profile_ports({})).toEqual([{ profile: 'writing', page_port: 6391, lane_port: 3091, running: true }])
-		expect(h.check_startup_needed({}).needed).toBe(true)
-		expect(h.confirm_startup_profile({ profile: 'writing' })).toEqual({ ok: true })
-		expect(confirmed).toEqual(['writing'])
-		expect(h.list_profile_dependency_status({})).toEqual({ profiles: [] })
-		expect(h.task_status({}).tasks).toEqual([])
+		expect(h.list_profile_ports({})).toEqual([{ profile: 'desktop', page_port: 6391, lane_port: 3091, running: true }])
 	})
 
 	it('persists notice preferences and reports a disabled backend outside packaged builds', async () => {
