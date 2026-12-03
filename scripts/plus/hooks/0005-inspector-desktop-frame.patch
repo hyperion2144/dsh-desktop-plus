@@ -1,5 +1,5 @@
 diff --git a/upstream/packages/experimental/inspector/src/client/bottom/page.tsx b/upstream/packages/experimental/inspector/src/client/bottom/page.tsx
-index f7aebe64..5f9e33db 100644
+index 25699b8d..9cf6ef4f 100644
 --- a/upstream/packages/experimental/inspector/src/client/bottom/page.tsx
 +++ b/upstream/packages/experimental/inspector/src/client/bottom/page.tsx
 @@ -57,7 +57,12 @@ function InspectorPage({ t, frontendUrl, close, bindFrame, usePanel }:

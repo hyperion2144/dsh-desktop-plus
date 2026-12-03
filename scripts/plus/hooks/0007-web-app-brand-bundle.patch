@@ -1,8 +1,8 @@
 diff --git a/upstream/packages/bundle/web-app/package.json b/upstream/packages/bundle/web-app/package.json
-index af6f965b..5f60ecf2 100644
+index d99b2428..f99d21be 100644
 --- a/upstream/packages/bundle/web-app/package.json
 +++ b/upstream/packages/bundle/web-app/package.json
-@@ -85,6 +85,7 @@
+@@ -87,6 +87,7 @@
      "@deepseek-ai/dsh-client-ui-approval": "workspace:*",
      "@deepseek-ai/dsh-client-ui-attachment": "workspace:*",
      "@deepseek-ai/dsh-client-ui-brand-official": "workspace:*",

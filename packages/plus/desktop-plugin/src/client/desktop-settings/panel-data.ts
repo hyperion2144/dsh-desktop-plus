@@ -1,17 +1,14 @@
 // 面板数据 adapter（#182）：把「设置面板要的一份数据」从 React 里剥出来。
 //
-// 过去这份逻辑住在 use-initial-data.ts 的 hook 里：拉取、合并规则、600ms 任务轮询全绑在
+// 过去这份逻辑住在 use-initial-data.ts 的 hook 里：拉取、合并规则全绑在
 // useEffect/useState 上，测试只能靠源码文本断言。现在拆成两层：
 //   · 本文件：非 React 的 store —— buildSnapshot 纯函数（合并规则唯一实现）+ createPanelData
-//     （拉取/订阅/只换 desktop 的刷新/落盘透传/任务轮询），依赖全部可注入，node 里就能测行为。
+//     （拉取/订阅/只换 desktop 的刷新/落盘透传），依赖全部可注入，node 里就能测行为。
 //   · use-panel-data.ts：薄 React 壳 —— useSyncExternalStore 把 store 接进组件树。
-// 合并规则逐字照旧（ns 优先、回退口径、迁移 select 的填充行为都没动）；
+// 合并规则逐字照旧（ns 优先、回退口径都没动）；
 // 传输走 #190 的 invokeCommand，形状只有契约一处事实源。
 import { invokeCommand, nsGet, nsSave } from './rpc.ts'
 import type { DesktopData, ProxySettings } from './types.ts'
-import type { TaskSnapshot } from '../../../contracts/index.ts'
-
-export type { TaskSnapshot }
 
 /** 面板一份数据快照：每个字段都有唯一归属卡片，面板靠 props 切片下去。 */
 export interface PanelSnapshot {
@@ -20,16 +17,13 @@ export interface PanelSnapshot {
   desktop: DesktopData
   profilePortInputs: Record<string, string>
   profilePageInputs: Record<string, string>
-  migrationSource: string
-  migrationDest: string
 }
 
-/** store 的整体状态：快照 + 「壳第一次回话」的稳定引用 + 长任务卡。 */
+/** store 的整体状态：快照 + 「壳第一次回话」的稳定引用。 */
 export interface PanelState {
   snapshot: PanelSnapshot
   /** 挂载首拉的结果，**引用此后不再变**。卡片要「只回填一次」的初值时用它，别拿 `snapshot`。 */
   loaded: PanelSnapshot | null
-  task: TaskSnapshot | null
 }
 
 /** 每个字段的初值 = 挂载后、首次拉取返回之前面板要显示的东西。 */
@@ -39,8 +33,6 @@ export const PLACEHOLDER: PanelSnapshot = {
   desktop: { remote_list: [], port: 3080, profiles: [] },
   profilePortInputs: {},
   profilePageInputs: {},
-  migrationSource: '',
-  migrationDest: '',
 }
 
 /**
@@ -63,16 +55,19 @@ export function buildSnapshot(
     },
     proxyEffective: p.effective,
     // 以 **壳返回的完整对象为基底**，只覆盖三个以 ns 优先的展示字段。
-    desktop: {
-      ...d,
-      remote_list: (ns.remote_list as string[]) ?? d.remote_list ?? [],
-      port: (ns.port as number) || d.port || 3080,
-      mux_heartbeat_ms: d.mux_heartbeat_ms ?? null,
-      prevent_sleep: d.prevent_sleep ?? null,
-      keep_awake: d.keep_awake ?? null,
-    },
+    desktop: Object.assign(
+      {
+        ...d,
+        remote_list: (ns.remote_list as string[]) ?? d.remote_list ?? [],
+        port: (ns.port as number) || d.port || 3080,
+        mux_heartbeat_ms: d.mux_heartbeat_ms ?? null,
+        prevent_sleep: d.prevent_sleep ?? null,
+        keep_awake: d.keep_awake ?? null,
+      },
+      // 地址自定义名：壳的 DesktopData 还没有这个字段，用 Object.assign 挂上去，避免改壳的类型。
+      { remote_names: (ns.remote_names as Record<string, string>) ?? {} },
+    ),
     ...savedPortInputs(ns),
-    ...migrationSelectDefaults(d),
   }
 }
 
@@ -80,12 +75,7 @@ export interface PanelDataDeps {
   nsGet?: () => Promise<Record<string, unknown>>
   getProxySettings?: () => Promise<ProxySettings>
   getDesktopData?: () => Promise<DesktopData>
-  taskStatus?: () => Promise<TaskSnapshot>
   save?: (patch: Record<string, unknown>) => Promise<void>
-  /** 任务轮询周期（缺省 600ms，历史值）。 */
-  pollMs?: number
-  setIntervalImpl?: (fn: () => void, ms: number) => unknown
-  clearIntervalImpl?: (handle: unknown) => void
 }
 
 export interface PanelData {
@@ -102,10 +92,7 @@ export interface PanelData {
   refreshDesktop(): Promise<void>
   /** 落盘透传（save_desktop_settings）。 */
   save(patch: Record<string, unknown>): Promise<void>
-  /** 600ms 任务轮询：running/finished 才更新（结束后保留末态），其余轮次静默。 */
-  startTaskPolling(): void
-  stopTaskPolling(): void
-  /** 组件卸载：停表、标记弃单（在途结果丢弃）。store 不可复用。 */
+  /** 组件卸载：标记弃单（在途结果丢弃）。store 不可复用。 */
   dispose(): void
 }
 
@@ -115,17 +102,11 @@ export function createPanelData(deps: PanelDataDeps = {}): PanelData {
     nsGet: deps.nsGet ?? nsGet,
     getProxySettings: deps.getProxySettings ?? (() => invokeCommand('get_proxy_settings')),
     getDesktopData: deps.getDesktopData ?? (() => invokeCommand('get_desktop_settings_data')),
-    taskStatus: deps.taskStatus ?? (() => invokeCommand('task_status')),
     save: deps.save ?? nsSave,
   }
-  const pollMs = deps.pollMs ?? 600
-  const setIntervalImpl = deps.setIntervalImpl ?? ((fn: () => void, ms: number) => setInterval(fn, ms))
-  const clearIntervalImpl = deps.clearIntervalImpl ?? ((handle: unknown) => clearInterval(handle as number))
-
-  let state: PanelState = { snapshot: PLACEHOLDER, loaded: null, task: null }
+  let state: PanelState = { snapshot: PLACEHOLDER, loaded: null }
   const listeners = new Set<() => void>()
   let loadPromise: Promise<void> | null = null
-  let pollHandle: unknown = null
   let disposed = false
 
   function setState(patch: Partial<PanelState>): void {
@@ -166,26 +147,6 @@ export function createPanelData(deps: PanelDataDeps = {}): PanelData {
     }
   }
 
-  function startTaskPolling(): void {
-    if (pollHandle !== null || disposed) return
-    pollHandle = setIntervalImpl(() => {
-      void io
-        .taskStatus()
-        .then((t) => {
-          if (disposed) return
-          // 任务开启或进行中刷新；结束后保留末态（直到下一次任务开始）
-          if (t.running || t.finished) setState({ task: t })
-        })
-        .catch(() => {})
-    }, pollMs)
-  }
-
-  function stopTaskPolling(): void {
-    if (pollHandle === null) return
-    clearIntervalImpl(pollHandle)
-    pollHandle = null
-  }
-
   return {
     getState: () => state,
     subscribe(listener) {
@@ -197,11 +158,8 @@ export function createPanelData(deps: PanelDataDeps = {}): PanelData {
     loadAll,
     refreshDesktop,
     save: (patch) => io.save(patch),
-    startTaskPolling,
-    stopTaskPolling,
     dispose() {
       disposed = true
-      stopTaskPolling()
       listeners.clear()
     },
   }
@@ -227,13 +185,4 @@ function savedPortInputs(ns: Record<string, unknown>): Pick<
     profilePortInputs: saved('profile_ports'),
     profilePageInputs: saved('profile_page_ports'),
   }
-}
-
-/** 迁移 select 默认填充：源取第一个，目标取另一个（保持原 fillDst 行为）。 */
-function migrationSelectDefaults(d: DesktopData): Pick<PanelSnapshot, 'migrationSource' | 'migrationDest'> {
-  if (d.profiles.length === 0) return { migrationSource: '', migrationDest: '' }
-  const first = d.profiles[0]
-  if (!first) return { migrationSource: '', migrationDest: '' }
-  const other = d.profiles.find((pp) => pp.name !== first.name)
-  return { migrationSource: first.name, migrationDest: other ? other.name : '' }
 }

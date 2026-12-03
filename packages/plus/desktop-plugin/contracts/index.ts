@@ -48,10 +48,6 @@ export type {
 } from './logging.ts'
 export type {
   ProfilePortRow,
-  ProfileDependencyRow,
-  TaskSnapshot,
-  MigrationStatus,
-  StartupNeeded,
   ProfileCommands,
 } from './profiles.ts'
 export type {
@@ -64,7 +60,7 @@ export type {
   UpdateCommands,
 } from './updates.ts'
 
-/** 壳服务的全部命令（75 条），按域拼装；域之间不允许重复键。 */
+/** 壳服务的全部命令（50 条），按域拼装；域之间不允许重复键。 */
 export interface Commands
   extends SettingsCommands,
   RuntimeCommands,
@@ -133,14 +129,6 @@ export const COMMAND_NAMES: readonly CommandName[] = [
   'exit_window_instance',
   // profiles
   'list_profile_ports',
-  'list_profile_dependency_status',
-  'task_status',
-  'check_startup_needed',
-  'confirm_startup_profile',
-  'get_pending_active_profile',
-  'rebuild_profile_dependencies',
-  'migrate_profile',
-  'migration_status',
   // updates
   'get_update_state',
   'check_update',

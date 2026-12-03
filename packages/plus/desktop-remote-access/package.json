@@ -1,6 +1,6 @@
 {
   "name": "@deepseek-ai/dsh-desktop-plus-remote-access",
-  "version": "0.2.3-alpha.2",
+  "version": "0.2.3-alpha.3",
   "description": "远程访问：把本机工作区开放给已配对设备。薄反代 + 配对（扫码/输入地址）+ SSE 设备会话 + cloudflared 隧道；装进任意 DSH profile 即用，不依赖桌面壳。",
   "type": "module",
   "main": "lib/index.js",
@@ -15,7 +15,8 @@
     "./package.json": "./package.json"
   },
   "scripts": {
-    "build": "tsc -p tsconfig.json",
+    "build": "tsc -p tsconfig.json && node ../desktop-plugin/scripts/build-remote-client.mjs",
+    "build:client": "node ../desktop-plugin/scripts/build-remote-client.mjs",
     "test": "vitest run",
     "clean": "rm -rf lib"
   },

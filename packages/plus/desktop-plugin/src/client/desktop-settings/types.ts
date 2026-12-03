@@ -23,8 +23,6 @@ export type ProfilePortRow = Commands['list_profile_ports']['result'][number]
 /** 应用更新（#220 决策 11）：壳把框架 Updater 的状态机翻成这个视图，客户端只负责渲染。 */
 export type UpdateSnapshotLike = Commands['get_update_state']['result']
 
-/** 迁移进度（migration_status 回执）。 */
-export type MigrationStatus = Commands['migration_status']['result']
 
 export interface BannerMsg {
   ok: boolean

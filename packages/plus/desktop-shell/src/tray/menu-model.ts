@@ -1,10 +1,9 @@
 /**
  * Pure click-resolution for the plus profile tray.
  *
- * The tray's top level IS profile management: one entry per profile with the
- * three per-profile actions, then application-level restart and quit. Remote
- * addresses are not listed separately — one remote address is one profile and
- * shows up as that profile's entry.
+ * The tray's top level lists windows directly: the main window's actions, then one
+ * entry per remote-device window, then application-level restart and quit. Remote
+ * addresses are not listed separately — one remote address is one window entry.
  */
 
 /** injected per-profile operations; every action must be a real effect. */
@@ -96,17 +95,17 @@ export function dispatchApplicationClick(entry: 'restart-app' | 'quit-app', acti
 }
 
 /** One top-level slot of the plus tray, in the order it is rendered. */
-export type TrayMenuSlot = 'profiles' | 'application' | 'separator' | 'restart-app' | 'quit-app'
+export type TrayMenuSlot = 'windows' | 'application' | 'separator' | 'restart-app' | 'quit-app'
 
 /**
- * Plans the top-level tray order: the profile section, the application block only when the
+ * Plans the top-level tray order: the window entries, the application block only when the
  * shell supplies items, then the separator and the two application entries.
  * @param options applicationItemCount - how many items the shell returned for `extraItems`.
  * @returns the slots in render order.
  */
 export function trayMenuOrder(options: { applicationItemCount: number }): TrayMenuSlot[] {
   return [
-    'profiles',
+    'windows',
     ...(options.applicationItemCount === 0 ? [] : ['separator' as const, 'application' as const]),
     'separator',
     'restart-app',

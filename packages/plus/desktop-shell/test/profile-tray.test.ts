@@ -53,7 +53,6 @@ function deps() {
 		getStates: () => [{ name: 'work', running: true }],
 		getWindowState: () => ({ ...state }),
 		labels: {
-			manage: 'Profiles',
 			restartApp: 'Restart app',
 			quitApp: 'Quit app',
 			show: 'Show',
@@ -62,8 +61,6 @@ function deps() {
 			restartRemote: 'Restart remote',
 			quit: 'Quit',
 			startProfile: 'Start',
-			newProfile: 'New Profile…',
-			migrateProfile: 'Migrate Profile…',
 		},
 		actions,
 		clickBehavior: () => 'menu' as const,
@@ -71,11 +68,10 @@ function deps() {
 	return { actions, trayDeps }
 }
 
-/** The per-profile primary entry of the most recently built menu. */
+/** The main window's primary entry of the most recently built menu (the first top-level item). */
 function primary(): MenuItem {
 	const template = electron.built.at(-1)!.template as MenuItem[]
-	const profiles = template.find((item) => item.label === 'Profiles')
-	return profiles!.submenu![0]!.submenu![0]!
+	return template[0]!
 }
 
 describe('profile tray menu', () => {
@@ -86,6 +82,26 @@ describe('profile tray menu', () => {
 		expect(primary().label).toBe('Hide')
 		primary().click!()
 		expect(actions.hide).toHaveBeenCalledWith('work')
+	})
+
+	it('flattens the menu: the main window has no restart entry and each remote window keeps its own submenu', () => {
+		state.visible = true
+		const { trayDeps } = deps()
+		createProfileTray({
+			...trayDeps,
+			getStates: () => [{ name: 'desktop', running: true }, { name: 'remote-remote-example', running: true, port: 8443, remote: true }],
+		})
+		const template = electron.built.at(-1)!.template as MenuItem[]
+		const labels = template.map((item) => item.label)
+		// 主窗口：只剩显示/隐藏；重启与退出都走应用级那两条，不重复摆。
+		expect(labels.slice(0, 1)).toEqual(['Hide'])
+		expect(labels).not.toContain('Restart')
+		expect(labels).not.toContain('Quit')
+		expect(labels).toContain('Restart app')
+		expect(labels).toContain('Quit app')
+		// 远端设备窗口：一个一级子菜单，「重启远程桌面」重启的是对方机器。
+		const remote = template.find((item) => item.label?.startsWith('远程 · remote-remote-example'))!
+		expect(remote.submenu!.map((item) => item.label)).toEqual(['Hide', 'Restart remote', 'Quit'])
 	})
 
 	it('renders show after the window hid and refresh rebuilds the menu', () => {

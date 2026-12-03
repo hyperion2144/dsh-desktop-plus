@@ -1,8 +1,8 @@
 diff --git a/upstream/packages/experimental/cua-macos/native/Sources/CuaNative/AXWorker.swift b/upstream/packages/experimental/cua-macos/native/Sources/CuaNative/AXWorker.swift
-index 47a66d75..8bc1abfb 100644
+index 3fb6bbfb..d962f66c 100644
 --- a/upstream/packages/experimental/cua-macos/native/Sources/CuaNative/AXWorker.swift
 +++ b/upstream/packages/experimental/cua-macos/native/Sources/CuaNative/AXWorker.swift
-@@ -424,7 +424,11 @@ actor AXWorker {
+@@ -452,7 +452,11 @@ actor AXWorker {
                  }
                  elementWindow = enclosing.element
                  guard let bounds = try ax().bounds(selected), bounds.width > 0, bounds.height > 0 else { throw NativeFailure(code: "NATIVE_ERROR", message: "Element has no pointer bounds") }
