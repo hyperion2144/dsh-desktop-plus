@@ -16,6 +16,10 @@
  *   3. 对账表里没有官方已删除的步骤（官方删步骤 → 强制清理）。
  *
  * 只比步骤名，不比步骤内部逻辑：内部逻辑变化由 `sync:upstream` 的补丁冲突兜住。
+ *
+ * 没有 `name` 的裸 `uses:` 步骤也在对照范围内，用 action 名标识（如 `actions/setup-dotnet`）：
+ * alpha.4 的 .NET 就是这么一条，不加 `name` 就能逃过只看 `name:` 的对账，而打包入口
+ * 的 win32 分支需要它来构建 Windows 的 CUA helper。
  */
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
@@ -31,21 +35,33 @@ const PAIRS = [
 ]
 
 /**
- * 从一份 workflow YAML 里取出所有 `- name:` 步骤名，去重保序。
+ * 从一份 workflow YAML 里取出所有步骤标识，去重保序。
  *
- * 不引 YAML 解析器：workflow 里的步骤名是单行标量，正则足够，且不会因为
+ * 不引 YAML 解析器：步骤名与 action 名都是单行标量，正则足够，且不会因为
  * 官方用了我们没装的 YAML 特性而失败。
+ *
+ * 有 `name:` 的步骤用步骤名；没有 `name` 的 `uses:` 步骤用 action 名。一个步骤两者都记：
+ * 官方可能给同一条 action 加 `name`、也可能去掉，两种写法都要能对上。
+ *
  * @param {string} text - workflow 文件内容。
- * @returns {string[]} 步骤名，按首次出现顺序。
+ * @returns {string[]} 步骤标识，按首次出现顺序。
  */
 export function stepNames(text) {
   const names = []
-  for (const line of text.split('\n')) {
-    const match = /^\s+- name:\s*(.+?)\s*$/u.exec(line)
-    if (match === null) continue
+  const push = name => {
     // 去掉 YAML 引号；`${{ }}` 表达式原样保留，两边写法一致才匹配得上。
-    const name = match[1].replace(/^['"]|['"]$/gu, '')
-    if (!names.includes(name)) names.push(name)
+    const bare = name.replace(/^['"]|['"]$/gu, '')
+    if (!names.includes(bare)) names.push(bare)
+  }
+  for (const line of text.split('\n')) {
+    const named = /^\s+- name:\s*(.+?)\s*$/u.exec(line)
+    if (named !== null) {
+      push(named[1])
+      continue
+    }
+    // 裸 uses：取 action 名，带版本的写法（@v4）与不带版本的要能对上，统一去掉版本后缀。
+    const used = /^\s+- uses:\s*(.+?)\s*$/u.exec(line)
+    if (used !== null) push(used[1].replace(/^['"]|['"]$/gu, '').replace(/@[^/]+$/u, ''))
   }
   return names
 }

@@ -128,7 +128,7 @@ index d301ac4b..3282b83d 100644
    if (!options.prepareOnly) resolveDesktopAutoUpdateConfig(environment, target.platform, target.arch)
    if (target.platform === 'win32') {
 diff --git a/upstream/apps/desktop/scripts/electron-builder-config.mjs b/upstream/apps/desktop/scripts/electron-builder-config.mjs
-index 3478a301..a0123d5a 100644
+index 3d820102..6a00088c 100644
 --- a/upstream/apps/desktop/scripts/electron-builder-config.mjs
 +++ b/upstream/apps/desktop/scripts/electron-builder-config.mjs
 @@ -68,7 +68,7 @@ export function createElectronBuilderConfig(
@@ -140,7 +140,7 @@ index 3478a301..a0123d5a 100644
    if (resolvedPlatform === 'win32') installWindowsDirectoryInstaller()
    const macOSSigning = packagesMacOS && !unsigned ? resolveMacOSSigningEnvironment(env) : undefined
    if (packagesMacOS && !unsigned && !skipNotarization) resolveMacOSNotarizationEnvironment(env)
-@@ -102,7 +102,18 @@ export function createElectronBuilderConfig(
+@@ -105,7 +105,18 @@ export function createElectronBuilderConfig(
    if (windowsSigner !== undefined) {
      installWindowsNsisBootstrapSigner({ sign: windowsSigner })
    }
@@ -160,7 +160,7 @@ index 3478a301..a0123d5a 100644
    if (preparedRuntime !== undefined) buildPaths.dsh = preparedRuntime
    // electron-builder merges extraMetadata into the packaged manifest, so a build version here reaches
    // the artifact names, the update feed, and the installed app.getVersion() the updater compares against.
-@@ -119,11 +130,12 @@ export function createElectronBuilderConfig(
+@@ -122,11 +133,12 @@ export function createElectronBuilderConfig(
        ...buildVersion === productVersion ? {} : { version: buildVersion },
        ...packaged === undefined ? {} : { dshBuildCommit: packaged.commit, dshBuildDirty: packaged.dirty },
      },
@@ -176,7 +176,7 @@ index 3478a301..a0123d5a 100644
      directories: { output: output.directory },
      asar: true,
      electronDist: buildPaths.electron,
-@@ -158,6 +170,7 @@ export function createElectronBuilderConfig(
+@@ -161,6 +173,7 @@ export function createElectronBuilderConfig(
        'package.json',
        '!node_modules/**/*.{js,cjs,mjs,ts,cts,mts,css}.map',
        '!node_modules/**/*.tsbuildinfo',
@@ -184,7 +184,7 @@ index 3478a301..a0123d5a 100644
        { from: buildPaths.dsh, to: 'dsh', filter: ['**/*'] },
        // electron-builder excludes a source directory's root node_modules.
        { from: join(buildPaths.dsh, 'node_modules'), to: 'dsh/node_modules', filter: ['**/*'] },
-@@ -168,14 +181,24 @@ export function createElectronBuilderConfig(
+@@ -171,14 +184,24 @@ export function createElectronBuilderConfig(
        { from: fileURLToPath(new URL('../resources/icon-windows.png', import.meta.url)), to: 'icon.png' },
        // Windows tray bitmaps; macOS keeps the Dock and ships no menu bar icon.
        ...(packagesWindows ? [{ from: fileURLToPath(new URL('../resources/tray-windows.ico', import.meta.url)), to: 'tray.ico' }] : []),
@@ -210,7 +210,7 @@ index 3478a301..a0123d5a 100644
        },
        // Ad-hoc signing keeps the modified Electron executable runnable without a Developer ID.
        identity: unsigned ? '-' : macOSSigning?.signingIdentity,
-@@ -186,7 +209,9 @@ export function createElectronBuilderConfig(
+@@ -189,7 +212,9 @@ export function createElectronBuilderConfig(
        // Prepared runtime files retain their signatures; PAK resources are sealed by their enclosing bundle.
        signIgnore: ['/Contents/Resources/app\\.asar\\.unpacked/dsh(?:/|$)', '/Contents/Resources/runtime/primary-runtime(?:/|$)', '\\.pak$'],
        notarize: !unsigned && !skipNotarization,
@@ -221,7 +221,7 @@ index 3478a301..a0123d5a 100644
      },
      dmg: {
        format: 'ULMO',
-@@ -258,10 +283,6 @@ export function createElectronBuilderConfig(
+@@ -261,10 +286,6 @@ export function createElectronBuilderConfig(
        },
        target: ['nsis'],
      },
@@ -246,7 +246,7 @@ index 23087c72..107f7aaf 100644
    const zipApp = join(root, 'zip', basename(appPath))
    const dmgApp = join(root, 'dmg', basename(appPath))
 diff --git a/upstream/apps/desktop/scripts/package-target.ts b/upstream/apps/desktop/scripts/package-target.ts
-index b0a8e7fb..a92ffc51 100644
+index 1dffd14e..c6dc3751 100644
 --- a/upstream/apps/desktop/scripts/package-target.ts
 +++ b/upstream/apps/desktop/scripts/package-target.ts
 @@ -344,7 +344,8 @@ async function main(): Promise<void> {
@@ -259,7 +259,7 @@ index b0a8e7fb..a92ffc51 100644
      ? localMacOSPackageEnvironment()
      : loadDesktopPackageEnvironment(target.platform, process.env, APP_ROOT, {
        unsigned: invocation.unsigned, prepareOnly: invocation.prepareOnly,
-@@ -546,7 +547,7 @@ export async function packageTarget(
+@@ -559,7 +560,7 @@ export async function packageTarget(
    } else if (target.platform === 'darwin' && !invocation.unsigned && !invocation.skipNotarization) {
      await execute([...desktopElectronBuilderArguments(target, true), '--config.mac.notarize=false'], electronBuilderEnv)
      await execute(['exec', 'tsx', 'scripts/smoke-packaged-runtime.ts'], targetEnv)
@@ -269,10 +269,10 @@ index b0a8e7fb..a92ffc51 100644
        () => notarizeMacOS({ appPath, ...resolveMacOSNotarizationEnvironment(environment) }), undefined, undefined, proxyEvent)
    } else {
 diff --git a/upstream/apps/desktop/scripts/prepare-dsh.ts b/upstream/apps/desktop/scripts/prepare-dsh.ts
-index be3c1081..1ec9ca9e 100644
+index 5f408333..94ed5587 100644
 --- a/upstream/apps/desktop/scripts/prepare-dsh.ts
 +++ b/upstream/apps/desktop/scripts/prepare-dsh.ts
-@@ -45,7 +45,7 @@ const STORE_ROOT = BUILD_PATHS.pnpmStore
+@@ -46,7 +46,7 @@ const STORE_ROOT = BUILD_PATHS.pnpmStore
  const RUNTIME_ROOT = BUILD_PATHS.runtime
  const PNPM_BUILD_STATE = BUILD_PATHS.dshPnpm
  const PACKAGE_SET_ROOT = BUILD_PATHS.packageSet

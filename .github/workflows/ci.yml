@@ -19,6 +19,9 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
+        with:
+          # 远程访问插件是 git 子仓库（独立仓库单独发行），构建与测试需要它的内容。
+          submodules: recursive
 
       - uses: pnpm/action-setup@v4
         with:

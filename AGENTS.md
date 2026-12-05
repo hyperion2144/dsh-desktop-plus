@@ -8,7 +8,10 @@ bundled runtimes, multi-instance, tray, notifications, installers).
 
 ```
 upstream/                   Official deepseek-harness tree, vendored verbatim.
-packages/plus/              Our packages (@deepseek-ai/dsh-desktop-plus-*).
+packages/plus/              Our packages (@deepseek-ai/dsh-desktop-plus-*);
+                            packages/plus/desktop-remote-access is a git submodule with its
+                            own repository and release train — run
+                            `git submodule update --init --recursive` after cloning.
 scripts/plus/               Our generators, the patch set and the upstream sync driver.
 scripts/plus/hooks/         The desktop patch set: our changes to upstream/.
 .plus/upstream-base         SHA of the official commit upstream/ was taken from.

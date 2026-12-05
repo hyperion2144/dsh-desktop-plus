@@ -1,8 +1,8 @@
 diff --git a/upstream/packages/bundle/web-app/cordis.patch.yml b/upstream/packages/bundle/web-app/cordis.patch.yml
-index 09f0bf96..22189851 100644
+index 94199b29..75c75a8d 100644
 --- a/upstream/packages/bundle/web-app/cordis.patch.yml
 +++ b/upstream/packages/bundle/web-app/cordis.patch.yml
-@@ -36,7 +36,8 @@
+@@ -40,7 +40,8 @@
  - insert:
      - id: desktop-product-telemetry
        name: '@deepseek-ai/dsh-host-product-telemetry-otel'
@@ -12,7 +12,7 @@ index 09f0bf96..22189851 100644
        config:
          scheduledDelayMillis: 30000
          timeoutMillis: 15000
-@@ -48,7 +49,8 @@
+@@ -52,7 +53,8 @@
  
      - id: product-analytics
        name: '@deepseek-ai/dsh-client-product-analytics'
@@ -22,7 +22,7 @@ index 09f0bf96..22189851 100644
        config:
          enabled: true
          appVersion: !!js process.env.DSH_CLIENT_VERSION
-@@ -85,6 +87,21 @@
+@@ -89,6 +91,21 @@
      - id: ui-open-in-app
        name: '@deepseek-ai/dsh-client-ui-open-in-app'
  
@@ -44,7 +44,7 @@ index 09f0bf96..22189851 100644
      # Renderer shared-texture bridge: the Client half provides ctx.sharedTexture where
      # Desktop's product preload exposes textures; other documents get no service.
      - id: shared-texture
-@@ -407,6 +424,10 @@
+@@ -419,6 +436,10 @@
      - id: ui-brand-official
        name: '@deepseek-ai/dsh-client-ui-brand-official'
  

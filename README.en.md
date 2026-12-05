@@ -54,7 +54,7 @@ dsh-desktop-plus/
 ├─ packages/plus/    our capability packages
 │  ├─ desktop-shell/          shell services: core, tray, notifications, downloads, logs, runtime
 │  ├─ desktop-plugin/         desktop settings panel as a dsh plugin (page → shell via shell.invoke)
-│  └─ desktop-remote-access/  remote access host: lane reverse proxy, pairing, direct tokens, compression
+│  └─ desktop-remote-access/  remote access host (**git submodule**; source lives in hyperion2144/dsh-remote-access and is released there): lane reverse proxy, pairing, direct tokens, compression
 ├─ mobile/           design records for the remote-access connection (not product code)
 ├─ scripts/plus/     generators, the patch set and the upstream sync scripts
 └─ .github/          verification, packaging and release pipelines
@@ -65,6 +65,7 @@ dsh-desktop-plus/
 ### Common commands
 
 ```sh
+git submodule update --init --recursive  # submodule contents (run right after cloning)
 pnpm run patches:apply        # replay the desktop patch set onto upstream/ (required before building)
 pnpm install                  # install
 pnpm run typecheck:plus       # typecheck our packages

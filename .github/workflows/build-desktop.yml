@@ -40,6 +40,8 @@ jobs:
         run: git config --global core.autocrlf false
 
       - uses: actions/checkout@v4
+        with:
+          submodules: recursive
 
       - uses: pnpm/action-setup@v4
         with:
@@ -50,6 +52,16 @@ jobs:
           node-version: 22
           cache: pnpm
 
+
+      # Windows 的 Computer Use helper（dsh-cua-windows.exe）在打包入口的 windows:cua-helper 阶段
+      # 用 dotnet publish 构建，官方要求 PATH 里有 .NET 10 SDK（cua-windows/README）。
+      # 对应官方 windows-package.yml 的 setup-dotnet（那条没有 name，曾逃过步骤对账）。
+      # windows-latest 镜像目前预装了 SDK，但那是镜像内容不是约定：官方同样为每次 Windows
+      # 打包显式安装，这里保持一致，不让构建依赖 runner 预装。
+      - uses: actions/setup-dotnet@v5.4.0
+        if: runner.os == 'Windows'
+        with:
+          dotnet-version: '10.0.x'
       # 构建吃的是「官方树 + 补丁集」：装依赖之前必须先把补丁打上去，
       # 否则 upstream/apps/cli 等包清单还是官方版，锁文件与 workspace 都会漂移。
       - name: Apply the desktop patch set
@@ -102,8 +114,8 @@ jobs:
           DSH_CLIENT_VERSION: ${{ steps.plusversion.outputs.version }}
         run: |
           pnpm --filter @deepseek-ai/dsh-desktop-plus-plugin run build:client
-          pnpm --filter @deepseek-ai/dsh-desktop-plus-plugin run build:remote-client
           pnpm --filter @deepseek-ai/dsh-desktop-plus-brand run build:client
+          # 远程访问包是独立仓库（git 子仓库）：它自己的 build 同时产出 host lib/ 与 client bundle。
           pnpm --filter @deepseek-ai/dsh-desktop-plus-remote-access run build
         # 同上：pwsh 不会因单个 pnpm 命令失败而中断，钉 bash 让失败即停。
         shell: bash
