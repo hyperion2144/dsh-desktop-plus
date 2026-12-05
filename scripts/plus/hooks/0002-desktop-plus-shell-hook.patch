@@ -1,5 +1,5 @@
 diff --git a/upstream/apps/cli/package.json b/upstream/apps/cli/package.json
-index 0e879d97..426e044a 100644
+index 0e879d97..88db1934 100644
 --- a/upstream/apps/cli/package.json
 +++ b/upstream/apps/cli/package.json
 @@ -117,6 +117,9 @@
@@ -7,7 +7,7 @@ index 0e879d97..426e044a 100644
      "@deepseek-ai/dsh-experimental-tool-worktree": "workspace:*",
      "@deepseek-ai/dsh-cua-bundle": "workspace:*",
 +    "@deepseek-ai/dsh-desktop-plus-plugin": "0.2.3-alpha.3",
-+    "@deepseek-ai/dsh-desktop-plus-remote-access": "0.2.3-alpha.3",
++    "@deepseek-ai/dsh-desktop-plus-remote-access": "0.1.0",
 +    "@deepseek-ai/dsh-desktop-plus-brand": "0.2.3-alpha.3",
      "@deepseek-ai/dsh-cua-mcp": "workspace:*",
      "@deepseek-ai/dsh-timeline": "workspace:*",

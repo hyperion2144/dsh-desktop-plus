@@ -1,0 +1,3 @@
+[submodule "packages/plus/desktop-remote-access"]
+	path = packages/plus/desktop-remote-access
+	url = https://github.com/hyperion2144/dsh-remote-access.git

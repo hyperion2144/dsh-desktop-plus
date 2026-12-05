@@ -53,7 +53,7 @@ dsh-desktop-plus/
 ├─ packages/plus/    本项目的能力包
 │  ├─ desktop-shell/          壳侧服务：壳内核、托盘、通知、下载、日志、运行时
 │  ├─ desktop-plugin/         插件形态的桌面设置面板（页面 → 壳走官方 shell.invoke）
-│  └─ desktop-remote-access/  远程访问 host：lane 反代、配对、直连令牌与压缩终止
+│  └─ desktop-remote-access/  远程访问 host（**git 子仓库**，源码在 hyperion2144/dsh-remote-access，单独发行）：lane 反代、配对、直连令牌与压缩终止
 ├─ mobile/           远程访问连接方案的设计记录（非产品代码）
 ├─ scripts/plus/     生成器、补丁集与上游同步脚本
 └─ .github/          校验、打包与发版流水线
@@ -64,6 +64,7 @@ dsh-desktop-plus/
 ### 常用命令
 
 ```sh
+git submodule update --init --recursive  # 子仓库内容（clone 后必须先跑）
 pnpm run patches:apply        # 把桌面补丁集打到 upstream/（构建前必须先跑）
 pnpm install                  # 安装
 pnpm run typecheck:plus       # 本项目能力包 typecheck
