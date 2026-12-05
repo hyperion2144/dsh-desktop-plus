@@ -26,6 +26,8 @@ jobs:
           # version.mjs --check 需要历史 tag 推导期望版本：浅克隆只能看到当前 tag，
           # plus.2 起期望版本会恒为 plus.1 而校验失败（#68）。
           fetch-depth: 0
+          # 远程访问插件是 git 子仓库：严格校验与打包都要它的内容。
+          submodules: recursive
       - uses: actions/setup-node@v4
         with:
           node-version: 22
