@@ -36,7 +36,7 @@ overrides:
   # plus 桌面内置包在 upstream 之外（../../packages/plus/），apps/cli 按精确版本
   # 依赖它们（package-set 闭包）；overrides 让本 workspace 的依赖解析可命中源码目录。
   '@deepseek-ai/dsh-desktop-plus-plugin': 'link:packages/plus/desktop-plugin'
-  '@deepseek-ai/dsh-desktop-plus-remote-access': 'link:packages/plus/desktop-remote-access'
+  '@hyperion2144/dsh-remote-access': 'link:packages/plus/desktop-remote-access'
   '@deepseek-ai/dsh-desktop-plus-brand': 'link:packages/plus/desktop-brand'
   # Pinned to the version each patchedDependencies entry targets: without the
   # official lockfile pnpm re-resolves and drifts past the patched version.

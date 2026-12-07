@@ -1,5 +1,5 @@
 diff --git a/upstream/packages/bundle/web-app/cordis.patch.yml b/upstream/packages/bundle/web-app/cordis.patch.yml
-index 94199b29..75c75a8d 100644
+index 94199b29..6dd12cf7 100644
 --- a/upstream/packages/bundle/web-app/cordis.patch.yml
 +++ b/upstream/packages/bundle/web-app/cordis.patch.yml
 @@ -40,7 +40,8 @@
@@ -33,7 +33,7 @@ index 94199b29..75c75a8d 100644
 +      name: '@deepseek-ai/dsh-desktop-plus-plugin'
 +
 +    - id: desktop-plus-remote-access
-+      name: '@deepseek-ai/dsh-desktop-plus-remote-access'
++      name: '@hyperion2144/dsh-remote-access'
 +      # connection.authentication 必须在这条接线上声明：装载器合并条目 inject 时按顶层键整体覆盖模块级声明，
 +      # 条目里的 connection: {} 会把模块级的 connection: { authentication } 盖掉；漏了它，整个宿主半区不激活。
 +      inject: [connection, connection.authentication, settings, webServer]

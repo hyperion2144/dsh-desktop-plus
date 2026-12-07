@@ -1,5 +1,5 @@
 diff --git a/upstream/apps/cli/package.json b/upstream/apps/cli/package.json
-index 90a3c118..181b9969 100644
+index 90a3c118..5c80210b 100644
 --- a/upstream/apps/cli/package.json
 +++ b/upstream/apps/cli/package.json
 @@ -113,6 +113,9 @@
@@ -7,7 +7,7 @@ index 90a3c118..181b9969 100644
      "@deepseek-ai/dsh-experimental-tool-worktree": "workspace:*",
      "@deepseek-ai/dsh-cua-bundle": "workspace:*",
 +    "@deepseek-ai/dsh-desktop-plus-plugin": "0.2.3-alpha.4",
-+    "@deepseek-ai/dsh-desktop-plus-remote-access": "0.1.0",
++    "@hyperion2144/dsh-remote-access": "0.1.0",
 +    "@deepseek-ai/dsh-desktop-plus-brand": "0.2.3-alpha.4",
      "@deepseek-ai/dsh-cua-mcp": "workspace:*",
      "@deepseek-ai/dsh-timeline": "workspace:*",
@@ -4699,7 +4699,7 @@ index 2e32b012..01f45a9b 100644
          specifier: workspace:*
          version: link:../../context/file-reference
 diff --git a/upstream/pnpm-workspace.yaml b/upstream/pnpm-workspace.yaml
-index 050cc8af..6c54ce1d 100644
+index 050cc8af..ccdee946 100644
 --- a/upstream/pnpm-workspace.yaml
 +++ b/upstream/pnpm-workspace.yaml
 @@ -24,6 +24,11 @@ overrides:
@@ -4709,7 +4709,7 @@ index 050cc8af..6c54ce1d 100644
 +  # plus 桌面内置包在 upstream 之外（../../packages/plus/），apps/cli 按精确版本
 +  # 依赖它们（package-set 闭包）；overrides 让本 workspace 的依赖解析可命中源码目录。
 +  '@deepseek-ai/dsh-desktop-plus-plugin': 'link:../packages/plus/desktop-plugin'
-+  '@deepseek-ai/dsh-desktop-plus-remote-access': 'link:../packages/plus/desktop-remote-access'
++  '@hyperion2144/dsh-remote-access': 'link:../packages/plus/desktop-remote-access'
 +  '@deepseek-ai/dsh-desktop-plus-brand': 'link:../packages/plus/desktop-brand'
  
  peerDependencyRules:

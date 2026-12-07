@@ -11,7 +11,7 @@ import { dirname, join, sep } from 'node:path'
  */
 export const PLUS_BUNDLE_NAMES: readonly string[] = [
   '@deepseek-ai/dsh-desktop-plus-plugin',
-    '@deepseek-ai/dsh-desktop-plus-remote-access',
+    '@hyperion2144/dsh-remote-access',
     '@deepseek-ai/dsh-desktop-plus-brand',
 ]
 
