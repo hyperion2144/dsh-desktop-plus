@@ -1,19 +1,19 @@
 diff --git a/upstream/apps/cli/package.json b/upstream/apps/cli/package.json
-index 0e879d97..426e044a 100644
+index 90a3c118..181b9969 100644
 --- a/upstream/apps/cli/package.json
 +++ b/upstream/apps/cli/package.json
-@@ -117,6 +117,9 @@
+@@ -113,6 +113,9 @@
      "@deepseek-ai/dsh-experimental-session-search": "workspace:*",
      "@deepseek-ai/dsh-experimental-tool-worktree": "workspace:*",
      "@deepseek-ai/dsh-cua-bundle": "workspace:*",
-+    "@deepseek-ai/dsh-desktop-plus-plugin": "0.2.3-alpha.3",
-+    "@deepseek-ai/dsh-desktop-plus-remote-access": "0.2.3-alpha.3",
-+    "@deepseek-ai/dsh-desktop-plus-brand": "0.2.3-alpha.3",
++    "@deepseek-ai/dsh-desktop-plus-plugin": "0.2.3-alpha.4",
++    "@deepseek-ai/dsh-desktop-plus-remote-access": "0.1.0",
++    "@deepseek-ai/dsh-desktop-plus-brand": "0.2.3-alpha.4",
      "@deepseek-ai/dsh-cua-mcp": "workspace:*",
      "@deepseek-ai/dsh-timeline": "workspace:*",
      "@deepseek-ai/dsh-experimental-plugin-market-bundle": "workspace:*",
 diff --git a/upstream/apps/desktop/package.json b/upstream/apps/desktop/package.json
-index ef7d6e27..b0c836d5 100644
+index 3243c5cc..d9a0cefc 100644
 --- a/upstream/apps/desktop/package.json
 +++ b/upstream/apps/desktop/package.json
 @@ -97,6 +97,7 @@
@@ -717,7 +717,7 @@ index 3eac2403..72d0e28c 100644
          const request = this.controlRequests.get(message.requestId)
          if (message.error === undefined) request?.resolve(message)
 diff --git a/upstream/apps/desktop/src/ipc.ts b/upstream/apps/desktop/src/ipc.ts
-index 974d4249..628e08da 100644
+index d763e90f..8b6b14d6 100644
 --- a/upstream/apps/desktop/src/ipc.ts
 +++ b/upstream/apps/desktop/src/ipc.ts
 @@ -4,7 +4,7 @@ import type { DesktopFileActions } from '@deepseek-ai/dsh-client-ui-file-actions
@@ -729,7 +729,7 @@ index 974d4249..628e08da 100644
  import type { DesktopBrowserBridge } from '@deepseek-ai/dsh-client-ui-sidebar-browser/types'
  import type { DesktopFileDrag } from '@deepseek-ai/dsh-util-file-drag'
  import type { SharedTextureClientExport } from '@deepseek-ai/dsh-shared-texture/types'
-@@ -127,7 +127,7 @@ export const SCHEME = 'dsh-app'
+@@ -128,7 +128,7 @@ export const SCHEME = 'dsh-app'
   * @param event - IPC caller whose frame URL supplies the origin.
   * @param hostnames - Desktop document hosts allowed for this operation.
   */
@@ -859,7 +859,7 @@ index b0fc7850..a690c87d 100644
        const contents = [...guestInputs].find(([guest, owner]) => owner.window === window && !guest.isDestroyed() && guest.isFocused())?.[0]
          ?? window.webContents
 diff --git a/upstream/apps/desktop/src/main.ts b/upstream/apps/desktop/src/main.ts
-index c90a1101..18c1ee46 100644
+index 8453e33d..7a62a4d3 100644
 --- a/upstream/apps/desktop/src/main.ts
 +++ b/upstream/apps/desktop/src/main.ts
 @@ -7,8 +7,9 @@ import { DesktopUpdateSettings, type DesktopUpdateConfigVersion } from './update
@@ -1398,7 +1398,7 @@ index c90a1101..18c1ee46 100644
      } : {}),
      // hiddenInset places traffic lights inside the sidebar; sidebar vibrancy
      // needs a transparent window background to show through the page.
-@@ -291,12 +707,14 @@ function createWindow(preload: string, show = false, primary = false): BrowserWi
+@@ -294,12 +710,14 @@ function createWindow(preload: string, show = false, primary = false): BrowserWi
      } : {}),
      webPreferences: {
        preload,
@@ -1413,7 +1413,7 @@ index c90a1101..18c1ee46 100644
      },
    })
    window.webContents.setWindowOpenHandler(({ url }) => {
-@@ -343,8 +761,20 @@ function createWindow(preload: string, show = false, primary = false): BrowserWi
+@@ -346,8 +764,20 @@ function createWindow(preload: string, show = false, primary = false): BrowserWi
      window.on('restore', applyBackdrop)
      window.on('show', applyBackdrop)
    }
@@ -1435,7 +1435,7 @@ index c90a1101..18c1ee46 100644
      if (isEditable) {
        items.push(
          { role: 'undo', enabled: editFlags.canUndo },
-@@ -359,6 +789,17 @@ function createWindow(preload: string, show = false, primary = false): BrowserWi
+@@ -362,6 +792,17 @@ function createWindow(preload: string, show = false, primary = false): BrowserWi
      } else if (selectionText.length > 0) {
        items.push({ role: 'copy', enabled: editFlags.canCopy })
      }
@@ -1453,7 +1453,7 @@ index c90a1101..18c1ee46 100644
      // Empty accelerators suppress Electron's default shortcut labels for native roles.
      if (items.length > 0) {
        const messages = currentDesktopLocale().messages
-@@ -382,17 +823,43 @@ function createWindow(preload: string, show = false, primary = false): BrowserWi
+@@ -385,17 +826,43 @@ function createWindow(preload: string, show = false, primary = false): BrowserWi
    return window
  }
  
@@ -1498,7 +1498,7 @@ index c90a1101..18c1ee46 100644
    const activeProject = paths.profile
    const manager = new DesktopProjectManager(paths, resources)
    // Dock and Finder launches inherit only launchd's environment; every Host shares one login-shell read.
-@@ -408,16 +875,27 @@ async function main(): Promise<void> {
+@@ -411,16 +878,27 @@ async function main(): Promise<void> {
    let hostEnvironment: NodeJS.ProcessEnv = process.env
    const prepareHostEnvironment = async (): Promise<void> => { hostEnvironment = await loginShell }
    let quitting = false
@@ -1533,7 +1533,7 @@ index c90a1101..18c1ee46 100644
      },
    )
    const fileDragCleanups = new Set([installFileDrag()])
-@@ -431,7 +909,6 @@ async function main(): Promise<void> {
+@@ -434,7 +912,6 @@ async function main(): Promise<void> {
      const failure = results.find(result => result.status === 'rejected')
      if (failure?.status === 'rejected') throw failure.reason
    }
@@ -1541,7 +1541,7 @@ index c90a1101..18c1ee46 100644
    // NSIS passes --updated when it launches the application after installation.
    let raiseAfterUpdate = process.platform === 'win32' && process.argv.includes('--updated')
    let shellInstallerOwnsQuit = false
-@@ -457,9 +934,9 @@ async function main(): Promise<void> {
+@@ -460,9 +937,9 @@ async function main(): Promise<void> {
     */
    let sessionEnding = false
    const isQuitting = (): boolean => quitting
@@ -1553,7 +1553,7 @@ index c90a1101..18c1ee46 100644
    const updateOverlays = new DesktopUpdateOverlays()
    const updateDialog = new DesktopUpdateDialog(fileURLToPath(new URL('./preload-update-dialog.cjs', import.meta.url)), () => locale, updateOverlays)
    const isMandatory = (): boolean => mandatoryPolicy?.state.blocking === true
-@@ -473,11 +950,57 @@ async function main(): Promise<void> {
+@@ -476,11 +953,57 @@ async function main(): Promise<void> {
      }
      finally { ordinaryDialogs.delete(controller) }
    }
@@ -1613,7 +1613,7 @@ index c90a1101..18c1ee46 100644
        buttons: [locale.messages.updateAcknowledge], cancelId: 0 })
    }
    const commandManager = new DesktopCommandManager({
-@@ -490,158 +1013,272 @@ async function main(): Promise<void> {
+@@ -493,158 +1016,272 @@ async function main(): Promise<void> {
      show: ordinaryMessageBox,
    })
    const appPreload = fileURLToPath(new URL('./preload-app.cjs', import.meta.url))
@@ -2009,7 +2009,7 @@ index c90a1101..18c1ee46 100644
    const updateErrors = new WeakMap<DesktopUpdateState, Promise<void>>()
    const showUpdateFailure = (state: DesktopUpdateState): Promise<void> => {
      if (state.phase !== 'error') return Promise.resolve()
-@@ -676,18 +1313,18 @@ async function main(): Promise<void> {
+@@ -679,18 +1316,18 @@ async function main(): Promise<void> {
        updateStoppedHost = false
        if (restoreHost) {
          // Only confirmed process exit permits replacement before another installation confirmation.
@@ -2033,7 +2033,7 @@ index c90a1101..18c1ee46 100644
            if (workspaceRecovery === recovery) workspaceRecovery = undefined
          })
        }
-@@ -696,31 +1333,35 @@ async function main(): Promise<void> {
+@@ -699,31 +1336,35 @@ async function main(): Promise<void> {
      return state
    }
  
@@ -2084,7 +2084,7 @@ index c90a1101..18c1ee46 100644
    }
  
    const manifest: unknown = JSON.parse(await readFile(join(app.getAppPath(), 'package.json'), 'utf8'))
-@@ -737,15 +1378,20 @@ async function main(): Promise<void> {
+@@ -742,15 +1383,20 @@ async function main(): Promise<void> {
    let cachedBundledDshVersion: string | undefined
    const readBundledDshVersion = (): string =>
      cachedBundledDshVersion ??= app.isPackaged ? readDesktopRuntime(resources.dsh).release.version : app.getVersion()
@@ -2110,7 +2110,7 @@ index c90a1101..18c1ee46 100644
        const parent = currentDialogWindow()
        if (parent === undefined || !await prepareDesktopUpdateWindow(parent, locale.messages.updateFullscreenTimeout)) return false
        const ready = desktopUpdateReadyConfirmation(locale.messages, updates.state.version ?? '', process.platform)
-@@ -764,17 +1410,20 @@ async function main(): Promise<void> {
+@@ -769,17 +1415,20 @@ async function main(): Promise<void> {
        }
        // The update lock rejects new HTTP requests, including analytics intake.
        await track('desktop_upgrade_install_restart_click', {})
@@ -2134,7 +2134,7 @@ index c90a1101..18c1ee46 100644
          updateStoppedHost = true
          // The backend's async cleanup callback can assign this after the reset above.
          const stopFailure = updateStopFailure as DesktopHostUncleanExitError | undefined
-@@ -791,7 +1440,7 @@ async function main(): Promise<void> {
+@@ -796,7 +1445,7 @@ async function main(): Promise<void> {
          requireCleanStop = false
        }
        return true
@@ -2143,7 +2143,7 @@ index c90a1101..18c1ee46 100644
      undefined, undefined, undefined,
      (success, reason) => { void track('desktop_upgrade_download_result', { is_success: success, ...reason === undefined ? {} : { error_reason: reason } }) },
      updateChannel,
-@@ -811,6 +1460,7 @@ async function main(): Promise<void> {
+@@ -816,6 +1465,7 @@ async function main(): Promise<void> {
  
    const updateSchedule = new DesktopUpdateSchedule(updates, resolveDesktopUpdateScheduleConfig(process.env))
  
@@ -2151,7 +2151,7 @@ index c90a1101..18c1ee46 100644
    const downloadUpdate = async (version: string, revision = updates.revision): Promise<DesktopUpdateState> => {
      void track('desktop_upgrade_click', {})
      updateJournal?.action('download-requested')
-@@ -831,124 +1481,145 @@ async function main(): Promise<void> {
+@@ -836,119 +1486,140 @@ async function main(): Promise<void> {
      window.once('closed', () => { resolve() })
    })
  
@@ -2355,14 +2355,18 @@ index c90a1101..18c1ee46 100644
      return channelState
    })
    let channelRequests = 0
-   ipcMain.handle(DESKTOP_IPC.updatesChannelSet, async (event, channel: unknown): Promise<DesktopChannelChangeResult> => {
+@@ -998,33 +1669,37 @@ async function main(): Promise<void> {
+     }
+   }
+   ipcMain.handle(DESKTOP_IPC.updatesChannelSet, (event, channel: unknown) => {
 -    assertProductSender(event)
 +    shellWindowOfEvent(event)
-     if (!isDesktopUpdateChannel(channel)) throw new Error('desktop update: unsupported channel')
-     if (channelState === undefined) throw new Error('desktop update: settings are not initialized')
-     channelRequests++
-@@ -990,25 +1661,29 @@ async function main(): Promise<void> {
-     }
+     return changeChannel(channel, false)
+   })
+   ipcMain.handle(DESKTOP_IPC.updatesChannelUnlock, (event) => {
+-    assertProductSender(event)
++    shellWindowOfEvent(event)
+     return changeChannel('nightly', true)
    })
    ipcMain.handle(DESKTOP_IPC.updatesStatus, (event) => {
 -    assertProductSender(event)
@@ -2398,7 +2402,7 @@ index c90a1101..18c1ee46 100644
      window.setMinimumSize(active ? 960 : 520, 600)
      if (active) {
        const { width, height } = window.getBounds()
-@@ -1022,7 +1697,7 @@ async function main(): Promise<void> {
+@@ -1038,7 +1713,7 @@ async function main(): Promise<void> {
      if (fromProductDocument(event) && typeof id === 'number') textures.rendererReleased(id)
    })
    ipcMain.handle(DESKTOP_IPC.updatesOpen, async (event) => {
@@ -2407,7 +2411,7 @@ index c90a1101..18c1ee46 100644
      await openUpdatePrompt()
    })
  
-@@ -1228,8 +1903,8 @@ async function main(): Promise<void> {
+@@ -1244,8 +1919,8 @@ async function main(): Promise<void> {
    const applicationIconPath = development ? join(app.getAppPath(), 'resources', 'icon-windows.png')
      : join(process.resourcesPath, 'icon.png')
    app.setAboutPanelOptions({
@@ -2418,7 +2422,7 @@ index c90a1101..18c1ee46 100644
      // The release has no separate build number; omit Electron's bundle version.
      version: '',
      copyright: '',
-@@ -1266,7 +1941,7 @@ async function main(): Promise<void> {
+@@ -1282,7 +1957,7 @@ async function main(): Promise<void> {
      ? [shortcuts.fileMenu(currentDesktopLocale().messages), macEditMenu(currentDesktopLocale().messages), { role: 'windowMenu' }]
      : [{ role: 'editMenu' }]
    const hideCommands: MenuItemConstructorOptions[] = darwin
@@ -2427,7 +2431,7 @@ index c90a1101..18c1ee46 100644
        { role: 'hideOthers', label: currentDesktopLocale().messages.hideOtherApplications },
        { role: 'unhide', label: currentDesktopLocale().messages.showAllApplications }, { type: 'separator' }]
      : []
-@@ -1274,12 +1949,12 @@ async function main(): Promise<void> {
+@@ -1290,12 +1965,12 @@ async function main(): Promise<void> {
      // Windows has no system About panel; Electron's fallback is a plain
      // message box, so the shell shows its own dimmed dialog instead.
      process.platform === 'win32'
@@ -2443,7 +2447,7 @@ index c90a1101..18c1ee46 100644
      { type: 'separator' },
      { label: currentDesktopLocale().messages.checkUpdatesMenu, click: () => { void openUpdatePrompt(true) } },
      ...process.platform === 'darwin' || process.platform === 'win32'
-@@ -1292,6 +1967,8 @@ async function main(): Promise<void> {
+@@ -1308,6 +1983,8 @@ async function main(): Promise<void> {
          app.relaunch()
          quitWithoutConfirmation()
        } },
@@ -2452,7 +2456,7 @@ index c90a1101..18c1ee46 100644
      ] : [],
      { role: 'toggleDevTools', label: currentDesktopLocale().messages.toggleDevToolsMenu },
      { type: 'separator' },
-@@ -1313,8 +1990,13 @@ async function main(): Promise<void> {
+@@ -1329,8 +2006,13 @@ async function main(): Promise<void> {
      tray?.relabel()
    }
    refreshApplicationMenu()
@@ -2468,7 +2472,7 @@ index c90a1101..18c1ee46 100644
      // The tray is the way back to a hidden window; without it, relaunching the application still focuses it.
      try {
        tray = new DesktopTray({ iconPath: trayIconPath, locale: currentDesktopLocale,
-@@ -1327,7 +2009,19 @@ async function main(): Promise<void> {
+@@ -1343,7 +2025,19 @@ async function main(): Promise<void> {
      : undefined
    const quitConfirmation = new DesktopQuitConfirmation({
      locale: () => locale,
@@ -2489,7 +2493,7 @@ index c90a1101..18c1ee46 100644
      // No owner window: a hidden window stays hidden and the native box is its own top-level window.
      show: options => dialog.showMessageBox(options),
      // macOS raises the open alert with the application; Electron exposes no handle to the Windows task
-@@ -1340,13 +2034,10 @@ async function main(): Promise<void> {
+@@ -1356,13 +2050,10 @@ async function main(): Promise<void> {
  
    if (process.platform === 'win32') {
      ipcMain.handle(DESKTOP_IPC.windowsMenu, (event, name: unknown, x: unknown, y: unknown) => {
@@ -2504,7 +2508,7 @@ index c90a1101..18c1ee46 100644
        // Editor-owned history listens to key events rather than Chromium's native undo stack.
        const editItem = (label: string, keyCode: string, modifiers: Array<'control'>, accelerator?: string): MenuItemConstructorOptions => ({
          label,
-@@ -1365,21 +2056,31 @@ async function main(): Promise<void> {
+@@ -1381,21 +2072,31 @@ async function main(): Promise<void> {
          editItem(currentDesktopLocale().messages.delete, 'Delete', []),
          { type: 'separator' },
          editItem(currentDesktopLocale().messages.selectAll, 'A', ['control'], 'Ctrl+A'),
@@ -2541,7 +2545,7 @@ index c90a1101..18c1ee46 100644
      })
    }
  
-@@ -1392,10 +2093,37 @@ async function main(): Promise<void> {
+@@ -1408,10 +2109,37 @@ async function main(): Promise<void> {
        window.hide()
      }
    }
@@ -2583,7 +2587,7 @@ index c90a1101..18c1ee46 100644
      shortcuts.attach(window)
      window.on('focus', automaticCheck)
      // Closing hides: the page and the Host keep running, and the next show resumes the same document.
-@@ -1404,7 +2132,7 @@ async function main(): Promise<void> {
+@@ -1420,7 +2148,7 @@ async function main(): Promise<void> {
        event.preventDefault()
        if (updateDialog.isOpen) { updateDialog.focus(); return }
        const hide = (): void => {
@@ -2592,7 +2596,7 @@ index c90a1101..18c1ee46 100644
        }
        if (backgroundNotice === undefined) hide()
        else backgroundNotice.close(hide)
-@@ -1420,9 +2148,9 @@ async function main(): Promise<void> {
+@@ -1436,9 +2164,9 @@ async function main(): Promise<void> {
        window.on('show', () => { sessionEnding = false })
      }
      window.on('closed', () => {
@@ -2605,7 +2609,7 @@ index c90a1101..18c1ee46 100644
      })
      window.webContents.on('console-message', (details) => {
        if (details.level !== 'error') return
-@@ -1439,33 +2167,59 @@ async function main(): Promise<void> {
+@@ -1455,33 +2183,59 @@ async function main(): Promise<void> {
      // Only a committed cross-document navigation replaces the document; cancelled, intercepted, and same-document
      // navigations keep its textures.
      window.webContents.on('did-navigate', () => {
@@ -2676,7 +2680,7 @@ index c90a1101..18c1ee46 100644
      if (raiseAfterUpdate) {
        raiseAfterUpdate = false
        window.moveTop()
-@@ -1476,95 +2230,95 @@ async function main(): Promise<void> {
+@@ -1492,95 +2246,95 @@ async function main(): Promise<void> {
      }
    }
    let openingWelcome: Promise<void> | undefined
@@ -2806,7 +2810,7 @@ index c90a1101..18c1ee46 100644
      if (window.isMinimized()) window.restore()
      window.show()
      window.focus()
-@@ -1573,6 +2327,8 @@ async function main(): Promise<void> {
+@@ -1589,6 +2343,8 @@ async function main(): Promise<void> {
    if (app.isPackaged || process.env.DSH_DESKTOP_DEV_APP === '1') app.setAsDefaultProtocolClient('dsh')
    app.on('open-url', (event, url) => {
      event.preventDefault()
@@ -2815,7 +2819,7 @@ index c90a1101..18c1ee46 100644
      if (url === 'dsh://open' || url === 'dsh://open/') focusPrimaryWindow()
    })
  
-@@ -1580,6 +2336,8 @@ async function main(): Promise<void> {
+@@ -1596,6 +2352,8 @@ async function main(): Promise<void> {
      if (!hasVisibleWindows) focusPrimaryWindow()
    })
    app.on('window-all-closed', () => {
@@ -2824,7 +2828,7 @@ index c90a1101..18c1ee46 100644
      if (process.platform !== 'darwin') app.quit()
    })
    if (process.platform !== 'win32') powerMonitor.on('shutdown', () => { sessionEnding = true })
-@@ -1590,18 +2348,21 @@ async function main(): Promise<void> {
+@@ -1606,18 +2364,21 @@ async function main(): Promise<void> {
      quitConfirmation.dispose()
      backgroundNotice?.dispose()
      tray?.dispose()
@@ -2851,7 +2855,7 @@ index c90a1101..18c1ee46 100644
        disposeFileDrag(),
      ].map(cleanup => cleanup.catch((error: unknown) => { console.error(error) })))
        .then(() => { app.quit() })
-@@ -1616,7 +2377,7 @@ async function main(): Promise<void> {
+@@ -1632,7 +2393,7 @@ async function main(): Promise<void> {
        updateDialog.dispose()
        mandatoryUI?.dispose()
        // Installation preparation already awaited Platform storage cleanup.
@@ -2860,7 +2864,7 @@ index c90a1101..18c1ee46 100644
        return
      }
      if (quitting) return
-@@ -1626,11 +2387,137 @@ async function main(): Promise<void> {
+@@ -1642,11 +2403,137 @@ async function main(): Promise<void> {
        if (quitting || shellInstallerOwnsQuit) return
        if (approved) { finishQuit(); return }
        // A quit that started from closing the welcome window destroyed it; a cancelled quit needs it back.
@@ -3000,7 +3004,7 @@ index c90a1101..18c1ee46 100644
    if (typeof manifest !== 'object' || manifest === null) throw new Error('desktop policy: invalid application manifest')
    const developmentPolicy = app.isPackaged ? undefined : process.env.DSH_DESKTOP_MANDATORY_UPDATE_CONFIG
    const policyInput: unknown = app.isPackaged
-@@ -1666,7 +2553,7 @@ async function main(): Promise<void> {
+@@ -1682,7 +2569,7 @@ async function main(): Promise<void> {
      mandatoryUI = new DesktopMandatoryUpdateWindow({
        overlays: updateOverlays,
        preload: fileURLToPath(new URL('./preload-mandatory.cjs', import.meta.url)), locale,
@@ -3009,7 +3013,7 @@ index c90a1101..18c1ee46 100644
        policy: () => policy.state, update: () => updates.state,
        refresh: async () => {
          if (channelState?.error !== undefined) await showConfigurationError()
-@@ -1689,15 +2576,631 @@ async function main(): Promise<void> {
+@@ -1705,15 +2592,631 @@ async function main(): Promise<void> {
    publishUpdate(updateState)
  }
  
@@ -3658,7 +3662,7 @@ index 4d41a8e3..06be2778 100644
  }
  
 diff --git a/upstream/apps/desktop/src/preload-app.ts b/upstream/apps/desktop/src/preload-app.ts
-index 428266a8..a7c235fa 100644
+index 89f2b18c..51722f0e 100644
 --- a/upstream/apps/desktop/src/preload-app.ts
 +++ b/upstream/apps/desktop/src/preload-app.ts
 @@ -1,10 +1,11 @@
@@ -3675,7 +3679,7 @@ index 428266a8..a7c235fa 100644
  import { PLATFORM_IPC } from './platform-ipc.ts'
  import { markDocumentPlatform, syncWindowFullscreen } from './preload-platform.ts'
  import { syncNativeTheme } from './preload-theme.ts'
-@@ -88,54 +89,74 @@ function createProductApi(): DshDesktopProductApi {
+@@ -89,54 +90,74 @@ function createProductApi(): DshDesktopProductApi {
    }
  }
  
@@ -4252,7 +4256,7 @@ index 0d38fed3..5daa1a95 100644
    expect(f.contents.send).not.toHaveBeenCalled()
    overlay.destroy()
 diff --git a/upstream/apps/desktop/tests/preload-app.spec.ts b/upstream/apps/desktop/tests/preload-app.spec.ts
-index 88b92b95..49dea28b 100644
+index e216554b..e3ff309a 100644
 --- a/upstream/apps/desktop/tests/preload-app.spec.ts
 +++ b/upstream/apps/desktop/tests/preload-app.spec.ts
 @@ -4,6 +4,7 @@ import { JSDOM } from 'jsdom'
@@ -4645,7 +4649,7 @@ index ddf9c2d6..ca87b2c0 100644
      onSuccess: async () => {
        await build({
 diff --git a/upstream/pnpm-lock.yaml b/upstream/pnpm-lock.yaml
-index c2f465fe..396102aa 100644
+index 2e32b012..01f45a9b 100644
 --- a/upstream/pnpm-lock.yaml
 +++ b/upstream/pnpm-lock.yaml
 @@ -11,6 +11,9 @@ overrides:
@@ -4658,7 +4662,7 @@ index c2f465fe..396102aa 100644
  
  patchedDependencies:
    '@botiverse/oar@0.67.0': 65de2ca1966421e30893d8d4fed6a3d88e4247e131e7575fe791246e594538d6
-@@ -414,6 +417,15 @@ importers:
+@@ -438,6 +441,15 @@ importers:
        '@deepseek-ai/dsh-deepseek-chat-import':
          specifier: workspace:*
          version: link:../../packages/experimental/deepseek-chat-import
@@ -4674,7 +4678,7 @@ index c2f465fe..396102aa 100644
        '@deepseek-ai/dsh-experimental-auto-review':
          specifier: workspace:*
          version: link:../../packages/experimental/auto-review
-@@ -884,6 +896,9 @@ importers:
+@@ -920,6 +932,9 @@ importers:
        '@deepseek-ai/dsh-util-values':
          specifier: workspace:*
          version: link:../../packages/util/values
@@ -4684,7 +4688,7 @@ index c2f465fe..396102aa 100644
        '@deepseek-ai/node-addon-system':
          specifier: workspace:~
          version: link:../../native/system/packages/entry
-@@ -3518,6 +3533,9 @@ importers:
+@@ -3693,6 +3708,9 @@ importers:
        '@deepseek-ai/dsh-deliverable-file-references':
          specifier: workspace:*
          version: link:../../deliverables/deliverable-file-references
@@ -4695,7 +4699,7 @@ index c2f465fe..396102aa 100644
          specifier: workspace:*
          version: link:../../context/file-reference
 diff --git a/upstream/pnpm-workspace.yaml b/upstream/pnpm-workspace.yaml
-index b2038b25..d2c98a10 100644
+index 050cc8af..6c54ce1d 100644
 --- a/upstream/pnpm-workspace.yaml
 +++ b/upstream/pnpm-workspace.yaml
 @@ -24,6 +24,11 @@ overrides:
@@ -4711,7 +4715,7 @@ index b2038b25..d2c98a10 100644
  peerDependencyRules:
    allowedVersions:
 diff --git a/upstream/tsconfig.base.json b/upstream/tsconfig.base.json
-index 22e4ea46..bb8d09a2 100644
+index 74d76cf8..73a22c1d 100644
 --- a/upstream/tsconfig.base.json
 +++ b/upstream/tsconfig.base.json
 @@ -29,6 +29,7 @@

@@ -80,6 +80,21 @@
     "reason": "官方第二个 job 归档更新源 yml；我们的 upload-artifact 已包含 nightly*.yml。"
   },
   {
+    "platform": "macos",
+    "step": "actions/checkout",
+    "ours": "actions/checkout"
+  },
+  {
+    "platform": "macos",
+    "step": "pnpm/action-setup",
+    "ours": "pnpm/action-setup"
+  },
+  {
+    "platform": "macos",
+    "step": "actions/setup-node",
+    "ours": "actions/setup-node"
+  },
+  {
     "platform": "windows",
     "step": "Reset packaging checkout",
     "ours": null,
@@ -165,5 +180,25 @@
     "step": "Retain installers for the selected mode",
     "ours": null,
     "reason": "官方第二个 job 按 mode 取安装包；我们的 upload-artifact 已包含 exe。"
+  },
+  {
+    "platform": "windows",
+    "step": "actions/checkout",
+    "ours": "actions/checkout"
+  },
+  {
+    "platform": "windows",
+    "step": "pnpm/action-setup",
+    "ours": "pnpm/action-setup"
+  },
+  {
+    "platform": "windows",
+    "step": "actions/setup-node",
+    "ours": "actions/setup-node"
+  },
+  {
+    "platform": "windows",
+    "step": "actions/setup-dotnet",
+    "ours": "actions/setup-dotnet"
   }
 ]
