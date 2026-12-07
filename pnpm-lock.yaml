@@ -12,7 +12,7 @@ overrides:
   '@deepseek-ai/cosmokit': link:upstream/vendor/cosmokit
   '@deepseek-ai/schemastery': link:upstream/vendor/schemastery
   '@deepseek-ai/dsh-desktop-plus-plugin': link:packages/plus/desktop-plugin
-  '@deepseek-ai/dsh-desktop-plus-remote-access': link:packages/plus/desktop-remote-access
+  '@hyperion2144/dsh-remote-access': link:packages/plus/desktop-remote-access
   '@deepseek-ai/dsh-desktop-plus-brand': link:packages/plus/desktop-brand
   '@botiverse/oar': 0.67.0
   '@earendil-works/pi-ai': 1.8.0
@@ -535,9 +535,6 @@ importers:
       '@deepseek-ai/dsh-desktop-plus-plugin':
         specifier: link:../../../packages/plus/desktop-plugin
         version: link:../../../packages/plus/desktop-plugin
-      '@deepseek-ai/dsh-desktop-plus-remote-access':
-        specifier: link:../../../packages/plus/desktop-remote-access
-        version: link:../../../packages/plus/desktop-remote-access
       '@deepseek-ai/dsh-experimental-auto-review':
         specifier: workspace:*
         version: link:../../packages/experimental/auto-review
@@ -751,6 +748,9 @@ importers:
       '@deepseek-ai/schemastery':
         specifier: link:../../vendor/schemastery
         version: link:../../vendor/schemastery
+      '@hyperion2144/dsh-remote-access':
+        specifier: link:../../../packages/plus/desktop-remote-access
+        version: link:../../../packages/plus/desktop-remote-access
       commander:
         specifier: ^15.0.0
         version: 15.0.0

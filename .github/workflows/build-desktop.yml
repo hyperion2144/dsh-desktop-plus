@@ -116,7 +116,7 @@ jobs:
           pnpm --filter @deepseek-ai/dsh-desktop-plus-plugin run build:client
           pnpm --filter @deepseek-ai/dsh-desktop-plus-brand run build:client
           # 远程访问包是独立仓库（git 子仓库）：它自己的 build 同时产出 host lib/ 与 client bundle。
-          pnpm --filter @deepseek-ai/dsh-desktop-plus-remote-access run build
+          pnpm --filter @hyperion2144/dsh-remote-access run build
         # 同上：pwsh 不会因单个 pnpm 命令失败而中断，钉 bash 让失败即停。
         shell: bash
 

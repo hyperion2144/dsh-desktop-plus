@@ -1,5 +1,5 @@
 diff --git a/upstream/scripts/release/families.ts b/upstream/scripts/release/families.ts
-index 8ba41c1c..d8ebe03b 100644
+index 8ba41c1c..cd0f4a9b 100644
 --- a/upstream/scripts/release/families.ts
 +++ b/upstream/scripts/release/families.ts
 @@ -424,6 +424,9 @@ class DshFamily extends ReleaseFamily {
@@ -8,7 +8,7 @@ index 8ba41c1c..d8ebe03b 100644
        for (const [name, range] of Object.entries(dependencies)) {
 +        // plus 的独立发版包不随 dsh 家族走：远程访问插件有自己的仓库、版本号（0.1.0 起）与发版节奏。
 +        // 它与 dsh 家族的一致性由 cli 的依赖钉 + 打包 tarball 版本匹配保证，不在家族版本断言内。
-+        if (name === '@deepseek-ai/dsh-desktop-plus-remote-access') continue
++        if (name === '@hyperion2144/dsh-remote-access') continue
          if (name !== '@deepseek-ai/dsh' && !name.startsWith('@deepseek-ai/dsh-')) continue
          if (range !== member.version) {
            throw new Error(`${member.name}: packed ${section}.${name} must equal ${member.version}, got ${String(range)}`)
